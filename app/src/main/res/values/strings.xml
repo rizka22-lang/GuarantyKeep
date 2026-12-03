@@ -1,3 +1,42 @@
 <resources>
+    <!-- Umum & Navigasi Utama -->
     <string name="app_name">GuarantyKeep</string>
+    <string name="logout">Logout</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="search_hint">Cari nama barang atau toko…</string>
+    <string name="empty_warranty_list">Belum ada data garansi tersimpan.\nTekan tombol + di kanan bawah untuk menambah barang.</string>
+    <string name="empty_search_result">Data garansi tidak ditemukan.\nCoba kata kunci atau filter lainnya.</string>
+    <string name="nav_all">Semua Garansi</string>
+    <string name="nav_active">Masih Berlaku</string>
+
+    <!-- Halaman Login & Registrasi -->
+    <string name="login_subtitle">Kelola bukti pembelian &amp; masa garansi barangmu</string>
+    <string name="login_header">Masuk ke Akun</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Password (min. 6 karakter)</string>
+    <string name="btn_login">Login</string>
+    <string name="btn_register">Daftar Akun Baru</string>
+
+    <!-- Halaman Detail Garansi -->
+    <string name="detail_title">Detail Garansi Barang</string>
+    <string name="btn_edit">Edit Data</string>
+    <string name="btn_delete">Hapus Data</string>
+
+    <!-- Halaman Tambah & Edit Garansi -->
+    <string name="add_warranty_title">Tambah Barang Garansi</string>
+    <string name="edit_warranty_title">Edit Data Garansi</string>
+    <string name="save_warranty">Simpan Data Garansi</string>
+    <string name="update_warranty">Perbarui Data Garansi</string>
+    <string name="take_photo">Ambil Foto</string>
+    <string name="pick_gallery">Pilih Galeri</string>
+    <string name="receipt_preview_desc">Foto Struk Garansi</string>
+    <string name="add_warranty_desc">Tambah Garansi</string>
+    <string name="delete_warranty_desc">Hapus Garansi</string>
+    <string name="hint_item_name">Nama Barang (mis. Laptop Asus)</string>
+    <string name="hint_store_name">Nama Toko / Marketplace</string>
+    <string name="hint_purchase_date">Tanggal Pembelian</string>
+    <string name="hint_expiry_date">Tanggal Berakhir Garansi</string>
+    <string name="hint_notes">Catatan (Nomor Seri / Syarat Klaim)</string>
+    <string name="label_receipt_photo">Foto Struk / Kartu Garansi</string>
 </resources>

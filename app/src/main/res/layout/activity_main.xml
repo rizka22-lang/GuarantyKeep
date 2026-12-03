@@ -12,16 +12,56 @@
         android:orientation="vertical"
         android:paddingBottom="64dp">
 
+        <!-- Header Bar Atas: Avatar di Kiri + Nama Pengguna + Titik Tiga di Kanan -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="14dp"
             android:background="@color/bg_surface"
-            android:elevation="2dp">
+            android:elevation="2dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp">
 
+            <!-- Wadah Avatar Profil Bulat (Inisial atau Foto dari Galeri) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardUserAvatar"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_marginEnd="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="@color/brand_blue"
+                app:cardCornerRadius="21dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/stroke_border"
+                app:strokeWidth="1dp">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <TextView
+                        android:id="@+id/tvUserAvatarInitial"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:text="R"
+                        android:textColor="#FFFFFF"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <ImageView
+                        android:id="@+id/ivUserAvatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@string/profile_photo_desc"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone" />
+                </FrameLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Judul Aplikasi + Nama Pengguna di Bawahnya -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -32,42 +72,28 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/app_name"
-                    android:textSize="22sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/text_primary" />
+                    android:textColor="@color/text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tvUserEmail"
+                    android:id="@+id/tvHeaderUserName"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="12sp"
-                    android:textColor="@color/text_muted" />
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/text_muted"
+                    android:textSize="13sp" />
             </LinearLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnToggleTheme"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Dark"
-                android:textAllCaps="false"
-                android:textSize="12sp"
-                android:minWidth="0dp"
-                android:paddingHorizontal="12dp"
-                android:layout_marginEnd="6dp"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnLogout"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/logout"
-                android:textAllCaps="false"
-                android:textSize="12sp"
-                android:minWidth="0dp"
-                android:paddingHorizontal="12dp"
-                android:textColor="@color/danger_red"
-                app:strokeColor="@color/danger_red"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+            <!-- Tombol Titik Tiga Vertikal -->
+            <ImageButton
+                android:id="@+id/btnMoreMenu"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/more_options_desc"
+                android:src="@drawable/ic_more_vert" />
         </LinearLayout>
 
         <com.google.android.material.card.MaterialCardView
@@ -79,16 +105,16 @@
             app:cardBackgroundColor="@color/bg_surface"
             app:cardCornerRadius="12dp"
             app:cardElevation="1dp"
-            app:strokeWidth="1dp"
-            app:strokeColor="@color/stroke_border">
+            app:strokeColor="@color/stroke_border"
+            app:strokeWidth="1dp">
 
             <androidx.appcompat.widget.SearchView
                 android:id="@+id/searchViewWarranty"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:iconifiedByDefault="false"
-                app:queryHint="@string/search_hint"
-                app:queryBackground="@android:color/transparent" />
+                app:queryBackground="@android:color/transparent"
+                app:queryHint="@string/search_hint" />
         </com.google.android.material.card.MaterialCardView>
 
         <ProgressBar
@@ -106,17 +132,17 @@
             android:gravity="center"
             android:padding="32dp"
             android:text="@string/empty_warranty_list"
-            android:textSize="15sp"
             android:textColor="@color/text_muted"
+            android:textSize="15sp"
             android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvWarranties"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:clipToPadding="false"
             android:paddingTop="6dp"
             android:paddingBottom="80dp"
-            android:clipToPadding="false"
             android:visibility="gone" />
 
     </LinearLayout>
@@ -128,18 +154,18 @@
         android:layout_gravity="bottom|end"
         android:layout_marginEnd="20dp"
         android:layout_marginBottom="84dp"
+        android:contentDescription="@string/add_warranty_desc"
         android:src="@android:drawable/ic_input_add"
-        app:tint="#FFFFFF"
         app:backgroundTint="@color/brand_blue"
-        android:contentDescription="@string/add_warranty_desc" />
+        app:tint="#FFFFFF" />
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNavigation"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="64dp"
         android:layout_gravity="bottom"
         android:background="@color/bg_surface"
+        android:minHeight="64dp"
         app:elevation="8dp"
         app:menu="@menu/bottom_nav_menu" />
 

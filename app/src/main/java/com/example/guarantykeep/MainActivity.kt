@@ -1,17 +1,24 @@
 package com.example.guarantykeep
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.SearchView
+import androidx.core.content.ContextCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.guarantykeep.databinding.ActivityMainBinding
 import com.google.firebase.auth.FirebaseAuth
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -42,18 +49,7 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.btnToggleTheme.text = if (isDarkMode) "Light" else "Dark"
-        binding.btnToggleTheme.setOnClickListener {
-            val nextDark = !prefs.getBoolean("IS_DARK_MODE", false)
-            prefs.edit().putBoolean("IS_DARK_MODE", nextDark).apply()
-            AppCompatDelegate.setDefaultNightMode(
-                if (nextDark) {
-                    AppCompatDelegate.MODE_NIGHT_YES
-                } else {
-                    AppCompatDelegate.MODE_NIGHT_NO
-                }
-            )
-        }
+        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = !isDarkMode
 
         auth = FirebaseAuth.getInstance()
         val currentUser = auth.currentUser
@@ -63,7 +59,17 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        binding.tvUserEmail.text = currentUser.email ?: "Pengguna"
+        refreshUserHeader()
+
+        // Ketuk avatar lingkaran untuk membuka halaman Info Akun
+        binding.cardUserAvatar.setOnClickListener {
+            startActivity(Intent(this, AccountInfoActivity::class.java))
+        }
+
+        // Ketuk ikon titik tiga untuk membuka menu opsi
+        binding.btnMoreMenu.setOnClickListener { anchorView ->
+            showOverflowMenu(anchorView)
+        }
 
         viewModel = ViewModelProvider(this)[WarrantyViewModel::class.java]
 
@@ -82,13 +88,13 @@ class MainActivity : AppCompatActivity() {
             },
             onDeleteClick = { itemToDelete ->
                 AlertDialog.Builder(this)
-                    .setTitle("Hapus Data Garansi")
-                    .setMessage("Yakin ingin menghapus garansi untuk \"${itemToDelete.itemName}\"?")
-                    .setPositiveButton("Hapus") { _, _ ->
+                    .setTitle(getString(R.string.delete_dialog_title))
+                    .setMessage(getString(R.string.delete_dialog_message, itemToDelete.itemName))
+                    .setPositiveButton(getString(R.string.delete_button)) { _, _ ->
                         viewModel.delete(itemToDelete)
-                        Toast.makeText(this, "Data garansi dihapus", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, getString(R.string.toast_warranty_deleted), Toast.LENGTH_SHORT).show()
                     }
-                    .setNegativeButton("Batal", null)
+                    .setNegativeButton(getString(R.string.cancel_button), null)
                     .show()
             }
         )
@@ -128,12 +134,93 @@ class MainActivity : AppCompatActivity() {
         binding.fabAdd.setOnClickListener {
             startActivity(Intent(this, AddEditWarrantyActivity::class.java))
         }
+    }
 
-        binding.btnLogout.setOnClickListener {
-            auth.signOut()
-            Toast.makeText(this, "Berhasil logout", Toast.LENGTH_SHORT).show()
-            goToLogin()
+    override fun onResume() {
+        super.onResume()
+        refreshUserHeader()
+    }
+
+    private fun refreshUserHeader() {
+        val user = auth.currentUser ?: return
+        val email = user.email.orEmpty()
+        val displayName = user.displayName?.takeIf { it.isNotBlank() }
+            ?: email.substringBefore("@").ifEmpty { getString(R.string.default_user_name) }
+
+        binding.tvHeaderUserName.text = displayName
+        val initial = displayName.firstOrNull()?.uppercaseChar()?.toString() ?: "U"
+        binding.tvUserAvatarInitial.text = initial
+
+        val avatarFile = File(filesDir, "avatar_${user.uid}.jpg")
+        if (avatarFile.exists()) {
+            binding.ivUserAvatar.setImageURI(null)
+            binding.ivUserAvatar.setImageURI(Uri.fromFile(avatarFile))
+            binding.ivUserAvatar.visibility = View.VISIBLE
+            binding.tvUserAvatarInitial.visibility = View.GONE
+        } else {
+            binding.ivUserAvatar.visibility = View.GONE
+            binding.tvUserAvatarInitial.visibility = View.VISIBLE
         }
+    }
+
+    private fun showOverflowMenu(anchor: View) {
+        val prefs = getSharedPreferences("AppThemePrefs", MODE_PRIVATE)
+        val currentlyDark = prefs.getBoolean("IS_DARK_MODE", false)
+
+        val popup = PopupMenu(this, anchor)
+        popup.menuInflater.inflate(R.menu.main_top_menu, popup.menu)
+
+        // Ubah label menu tema sesuai kondisi saat ini
+        val themeItem = popup.menu.findItem(R.id.action_toggle_theme)
+        themeItem.title = if (currentlyDark) {
+            getString(R.string.menu_light_mode)
+        } else {
+            getString(R.string.menu_dark_mode)
+        }
+
+        // Warnai teks Logout menjadi merah agar tegas
+        val logoutItem = popup.menu.findItem(R.id.action_logout)
+        val redTitle = SpannableString(logoutItem.title)
+        redTitle.setSpan(
+            ForegroundColorSpan(ContextCompat.getColor(this, R.color.danger_red)),
+            0,
+            redTitle.length,
+            0
+        )
+        logoutItem.title = redTitle
+
+        popup.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                R.id.action_account_info -> {
+                    startActivity(Intent(this, AccountInfoActivity::class.java))
+                    true
+                }
+                R.id.action_toggle_theme -> {
+                    val nextDark = !currentlyDark
+                    prefs.edit().putBoolean("IS_DARK_MODE", nextDark).apply()
+                    AppCompatDelegate.setDefaultNightMode(
+                        if (nextDark) {
+                            AppCompatDelegate.MODE_NIGHT_YES
+                        } else {
+                            AppCompatDelegate.MODE_NIGHT_NO
+                        }
+                    )
+                    true
+                }
+                R.id.action_logout -> {
+                    performLogout()
+                    true
+                }
+                else -> false
+            }
+        }
+        popup.show()
+    }
+
+    private fun performLogout() {
+        auth.signOut()
+        Toast.makeText(this, getString(R.string.toast_logout_success), Toast.LENGTH_SHORT).show()
+        goToLogin()
     }
 
     private fun applyFilterAndSearch() {

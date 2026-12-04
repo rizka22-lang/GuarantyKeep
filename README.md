@@ -1,10 +1,10 @@
-# 🛡️ GuarantyKeep
+# GuarantyKeep
 
 **GuarantyKeep** adalah aplikasi Android manajemen garansi digital dan pengarsipan bukti pembelian yang membantu pengguna mencatat informasi produk, memantau masa berlaku garansi secara otomatis, serta menyimpan foto struk/kartu garansi dengan aman di perangkat.
 
 ---
 
-## ✨ Fitur Utama
+## Fitur Utama
 
 - **Autentikasi Akun Pengguna:** Mendukung proses masuk (*Login*), pendaftaran (*Register*), dan keluar akun (*Logout*) berbasis Firebase Authentication agar data terkelola per akun.
 - **Dasbor Pemantauan Garansi:** Menampilkan seluruh daftar barang terdaftar lengkap dengan indikator status otomatis (**Garansi Aktif** vs **Masa Garansi Habis**).
@@ -15,7 +15,7 @@
 
 ---
 
-## 🛠️ Teknologi & Arsitektur
+## Teknologi & Arsitektur
 
 - **Bahasa Pemrograman:** Kotlin
 - **Arsitektur:** MVVM (*Model-View-ViewModel*) dengan `ViewModel`, `LiveData`, dan `ViewBinding`
@@ -26,7 +26,7 @@
 
 ---
 
-## 🗄️ Struktur Data (`warranty_items`)
+## Struktur Data (`warranty_items`)
 
 Setiap catatan garansi disimpan pada tabel entitas Room **`warranty_items`** dengan atribut berikut:
 
@@ -43,7 +43,7 @@ Setiap catatan garansi disimpan pada tabel entitas Room **`warranty_items`** den
 
 ---
 
-## 📸 Tangkapan Layar Aplikasi
+## Tangkapan Layar Aplikasi
 
 | Halaman Login | Dasbor Utama & Status | Tambah / Edit Garansi | Detail Garansi & Struk |
 | :---: | :---: | :---: | :---: |
@@ -51,7 +51,7 @@ Setiap catatan garansi disimpan pada tabel entitas Room **`warranty_items`** den
 
 ---
 
-## 📦 Unduh Aplikasi (APK)
+## Unduh Aplikasi (APK)
 
 File instalasi siap pasang (`app-release.apk`) tersedia pada halaman **[Releases](https://github.com/rizka22-lang/GuarantyKeep/releases)** di repositori ini.
 

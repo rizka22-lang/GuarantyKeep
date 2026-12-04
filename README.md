@@ -1,24 +1,59 @@
-Deskripsi Singkat
-GuarantyKeep adalah aplikasi Android manajemen garansi digital dan penyimpanan bukti pembelian yang membantu pengguna mencatat, memantau masa berlaku garansi barang, serta menyimpan foto struk/kartu garansi secara terstruktur dan aman dalam satu tempat.
+# 🛡️ GuarantyKeep
 
-1. Latar Belakang & Tujuan
-Banyak pengguna sering mengalami kesulitan saat hendak mengklaim garansi barang elektronik maupun peralatan rumah tangga karena struk pembelian fisik hilang, tinta cetakan memudar, atau lupa kapan masa garansi berakhir. GuarantyKeep hadir sebagai solusi pencatat garansi digital berbasis Android yang mempermudah pengguna mengelola informasi produk, menghitung sisa masa berlaku garansi secara otomatis, dan mengarsipkan bukti pembelian secara digital.
+**GuarantyKeep** adalah aplikasi Android manajemen garansi digital dan pengarsipan bukti pembelian yang membantu pengguna mencatat informasi produk, memantau masa berlaku garansi secara otomatis, serta menyimpan foto struk/kartu garansi dengan aman di perangkat.
 
-2. Fitur Utama Aplikasi
-- Autentikasi Pengguna (Login & Registrasi): Mendukung akses akun pengguna menggunakan Firebase Authentication sehingga data pengelolaan garansi bersifat personal.
-- Dasbor & Pemantauan Status Garansi: Menampilkan daftar seluruh barang terdaftar lengkap dengan indikator status masa berlaku (Aktif, Segera Berakhir, atau Kedaluwarsa) agar pengguna mudah memantau prioritas klaim.
-- Pencatatan & Pengelolaan Data Garansi (CRUD): Pengguna dapat menambahkan, melihat detail, memperbarui, dan menghapus data garansi meliputi nama produk, kategori, tanggal pembelian, durasi/tanggal berakhir garansi, toko tempat pembelian, serta catatan tambahan.
-- Arsip Foto Struk & Kartu Garansi: Mendukung pengambilan gambar langsung melalui kamera maupun pemilihan gambar dari galeri menggunakan integrasi FileProvider yang aman, dengan penyimpanan lokal di memori internal aplikasi (app-specific internal storage).
-- Manajemen Profil Akun: Halaman informasi akun untuk melihat detail pengguna, memperbarui foto profil secara lokal, serta keluar dari sesi akun (logout).
-- Dukungan Tema Terang & Gelap (Light / Dark Mode): Antarmuka adaptif yang nyaman digunakan di berbagai kondisi pencahayaan.
+---
 
-3. Spesifikasi Teknis & Arsitektur
-- Platform: Android (Native)
-- Bahasa Pemrograman: Kotlin
-- Arsitektur & Komponen Jetpack: MVVM (Model-View-ViewModel), LiveData, dan ViewBinding
-- Basis Data Lokal: Room Database (2.7.1) untuk penyimpanan data garansi terstruktur yang cepat dan dapat diakses secara offline
-- Autentikasi: Firebase Authentication
-- Manajemen Media & File: AndroidX FileProvider dan internal file storage (filesDir) untuk menjaga privasi file foto struk dan profil tanpa memerlukan izin penyimpanan eksternal yang berisiko
+## ✨ Fitur Utama
 
-4. Catatan Penyimpanan Data (Storage Notice)
-Seluruh data catatan garansi serta file gambar struk dan foto profil disimpan secara lokal di penyimpanan internal khusus aplikasi (app-specific internal storage) pada perangkat pengguna. Hal ini menjaga privasi data pengguna agar tidak mudah diakses aplikasi lain, dengan konsekuensi data lokal akan ikut terhapus apabila aplikasi di-uninstall atau berpindah perangkat.
+- **Autentikasi Akun Pengguna:** Mendukung proses masuk (*Login*), pendaftaran (*Register*), dan keluar akun (*Logout*) berbasis Firebase Authentication agar data terkelola per akun.
+- **Dasbor Pemantauan Garansi:** Menampilkan seluruh daftar barang terdaftar lengkap dengan indikator status otomatis (**Garansi Aktif** vs **Masa Garansi Habis**).
+- **Manajemen Data Garansi (CRUD):** Tambah, lihat detail, perbarui, dan hapus catatan garansi mencakup nama produk, toko/marketplace, tanggal pembelian, tanggal berakhir garansi, serta catatan tambahan.
+- **Arsip Foto Struk & Kartu Garansi:** Mendukung pengambilan gambar langsung melalui **Kamera** maupun pemilihan dari **Galeri** menggunakan `FileProvider`, dengan penyimpanan lokal di memori internal khusus aplikasi (*app-specific internal storage*).
+- **Validasi Form & Penanganan State Lengkap:** Dilengkapi validasi input wajib, format email, dan format tanggal kalender (`dd/MM/yyyy`), serta dukungan *Loading State*, *Empty State*, dan *Error State* (termasuk *fallback placeholder* apabila file gambar lokal tidak tersedia).
+- **Manajemen Profil Akun & Tema Adaptif:** Halaman informasi akun untuk melihat profil pengguna, memperbarui foto profil secara lokal, serta dukungan tampilan *Light Mode* dan *Dark Mode*.
+
+---
+
+## 🛠️ Teknologi & Arsitektur
+
+- **Bahasa Pemrograman:** Kotlin
+- **Arsitektur:** MVVM (*Model-View-ViewModel*) dengan `ViewModel`, `LiveData`, dan `ViewBinding`
+- **Basis Data Lokal:** Room Database (`2.7.1`) untuk penyimpanan data garansi terstruktur secara offline
+- **Autentikasi:** Firebase Authentication
+- **Manajemen Media & Penyimpanan:** AndroidX `FileProvider` dan internal storage (`filesDir`)
+- **UI & Komponen:** Material Components for Android, RecyclerView, CardView, dan DatePickerDialog
+
+---
+
+## 🗄️ Struktur Data (`warranty_items`)
+
+Setiap catatan garansi disimpan pada tabel entitas Room **`warranty_items`** dengan atribut berikut:
+
+| Kolom | Tipe Data | Keterangan |
+| :--- | :--- | :--- |
+| `id` | `Int` (PK) | ID unik otomatis (*autoGenerate*) |
+| `userId` | `String` | UID pengguna dari Firebase Authentication |
+| `itemName` | `String` | Nama barang / produk |
+| `purchaseDate` | `String` | Tanggal pembelian (`dd/MM/yyyy` atau `-`) |
+| `expiryDate` | `String` | Tanggal berakhir garansi (`dd/MM/yyyy`) |
+| `storeName` | `String` | Nama toko atau marketplace |
+| `receiptImageUri` | `String` | Path URI lokal foto struk pada `filesDir/receipts/` |
+| `notes` | `String` | Catatan tambahan garansi |
+
+---
+
+## 📸 Tangkapan Layar Aplikasi
+
+| Halaman Login | Dasbor Utama & Status | Tambah / Edit Garansi | Detail Garansi & Struk |
+| :---: | :---: | :---: | :---: |
+| *(Tarik/paste gambar Login di sini)* | *(Tarik/paste gambar Dasbor di sini)* | *(Tarik/paste gambar Form di sini)* | *(Tarik/paste gambar Detail di sini)* |
+
+---
+
+## 📦 Unduh Aplikasi (APK)
+
+File instalasi siap pasang (`app-release.apk`) tersedia pada halaman **[Releases](https://github.com/rizka22-lang/GuarantyKeep/releases)** di repositori ini.
+
+### Catatan Penyimpanan Lokal
+Data catatan garansi serta file foto struk dan profil disimpan secara lokal di *app-specific internal storage* perangkat untuk menjaga privasi pengguna tanpa memerlukan izin penyimpanan eksternal publik. Penghapusan aplikasi (*uninstall*) akan turut menghapus data lokal yang tersimpan.

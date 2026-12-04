@@ -15,7 +15,9 @@ import com.example.guarantykeep.databinding.ActivityAddEditWarrantyBinding
 import com.google.firebase.auth.FirebaseAuth
 import java.io.File
 import java.io.FileOutputStream
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 
 class AddEditWarrantyActivity : AppCompatActivity() {
@@ -73,8 +75,13 @@ class AddEditWarrantyActivity : AppCompatActivity() {
             binding.tvFormTitle.text = "Edit Data Garansi"
             binding.btnSave.text = "Perbarui Data Garansi"
             binding.etItemName.setText(intent.getStringExtra("EXTRA_NAME"))
-            binding.etStoreName.setText(intent.getStringExtra("EXTRA_STORE"))
-            binding.etPurchaseDate.setText(intent.getStringExtra("EXTRA_PURCHASE_DATE"))
+
+            val existingStore = intent.getStringExtra("EXTRA_STORE") ?: ""
+            binding.etStoreName.setText(if (existingStore == "-") "" else existingStore)
+
+            val existingPurchaseDate = intent.getStringExtra("EXTRA_PURCHASE_DATE") ?: ""
+            binding.etPurchaseDate.setText(if (existingPurchaseDate == "-") "" else existingPurchaseDate)
+
             binding.etExpiryDate.setText(intent.getStringExtra("EXTRA_EXPIRY_DATE"))
             binding.etNotes.setText(intent.getStringExtra("EXTRA_NOTES"))
 
@@ -87,10 +94,12 @@ class AddEditWarrantyActivity : AppCompatActivity() {
         }
 
         binding.etPurchaseDate.setOnClickListener {
+            binding.etPurchaseDate.error = null
             showDatePicker { dateStr -> binding.etPurchaseDate.setText(dateStr) }
         }
 
         binding.etExpiryDate.setOnClickListener {
+            binding.etExpiryDate.error = null
             showDatePicker { dateStr -> binding.etExpiryDate.setText(dateStr) }
         }
 
@@ -159,6 +168,18 @@ class AddEditWarrantyActivity : AppCompatActivity() {
         }
     }
 
+    private fun parseValidDate(dateStr: String): Date? {
+        if (!Regex("""^\d{2}/\d{2}/\d{4}$""").matches(dateStr)) return null
+        return try {
+            val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).apply {
+                isLenient = false
+            }
+            sdf.parse(dateStr)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     private fun saveWarrantyData() {
         val userId = auth.currentUser?.uid ?: return
         val itemName = binding.etItemName.text.toString().trim()
@@ -171,9 +192,36 @@ class AddEditWarrantyActivity : AppCompatActivity() {
             binding.etItemName.error = "Nama barang wajib diisi"
             return
         }
+
+        // Validasi Tanggal Pembelian (opsional, tapi jika diisi/dipaste wajib format tanggal valid)
+        var parsedPurchaseDate: Date? = null
+        if (purchaseDate.isNotEmpty() && purchaseDate != "-") {
+            parsedPurchaseDate = parseValidDate(purchaseDate)
+            if (parsedPurchaseDate == null) {
+                binding.etPurchaseDate.error = "Format tanggal pembelian tidak valid (HH/BB/TTTT)"
+                Toast.makeText(this, "Pilih tanggal pembelian yang valid melalui kalender", Toast.LENGTH_SHORT).show()
+                return
+            }
+        }
+
+        // Validasi Tanggal Berakhir Garansi (wajib diisi dan wajib format tanggal valid)
         if (expiryDate.isEmpty()) {
             binding.etExpiryDate.error = "Tanggal berakhir garansi wajib dipilih"
             Toast.makeText(this, "Pilih tanggal berakhir garansi terlebih dahulu", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val parsedExpiryDate = parseValidDate(expiryDate)
+        if (parsedExpiryDate == null) {
+            binding.etExpiryDate.error = "Format tanggal berakhir tidak valid (HH/BB/TTTT)"
+            Toast.makeText(this, "Pilih tanggal berakhir garansi yang valid melalui kalender", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        // Validasi logika urutan tanggal jika tanggal pembelian diisi
+        if (parsedPurchaseDate != null && parsedExpiryDate.before(parsedPurchaseDate)) {
+            binding.etExpiryDate.error = "Tanggal berakhir tidak boleh sebelum tanggal pembelian"
+            Toast.makeText(this, "Tanggal berakhir garansi tidak boleh lebih awal dari tanggal beli", Toast.LENGTH_SHORT).show()
             return
         }
 

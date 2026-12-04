@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
 import com.example.guarantykeep.databinding.ActivityDetailWarrantyBinding
 import com.google.firebase.auth.FirebaseAuth
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -63,13 +64,8 @@ class DetailWarrantyActivity : AppCompatActivity() {
             binding.tvDetailStatusBadge.setBackgroundColor(Color.parseColor("#FEE2E2"))
         }
 
-        if (imageUri.isNotEmpty()) {
-            try {
-                binding.ivDetailReceipt.setImageURI(Uri.parse(imageUri))
-            } catch (_: Exception) {
-                binding.ivDetailReceipt.setImageResource(android.R.drawable.ic_menu_gallery)
-            }
-        }
+        // Tampilkan foto struk dengan fallback placeholder jika file hilang/rusak
+        loadReceiptImage(imageUri)
 
         binding.btnDetailEdit.setOnClickListener {
             val editIntent = Intent(this, AddEditWarrantyActivity::class.java).apply {
@@ -107,6 +103,36 @@ class DetailWarrantyActivity : AppCompatActivity() {
                 }
                 .setNegativeButton("Batal", null)
                 .show()
+        }
+    }
+
+    private fun loadReceiptImage(uriString: String) {
+        if (uriString.isBlank()) {
+            binding.ivDetailReceipt.setImageResource(android.R.drawable.ic_menu_gallery)
+            return
+        }
+
+        try {
+            val parsedUri = Uri.parse(uriString)
+            val isFileValid = when {
+                parsedUri.scheme == "file" && parsedUri.path != null -> {
+                    File(parsedUri.path!!).exists()
+                }
+                parsedUri.scheme == null -> {
+                    File(uriString).exists()
+                }
+                else -> {
+                    contentResolver.openInputStream(parsedUri)?.use { true } ?: false
+                }
+            }
+
+            if (isFileValid) {
+                binding.ivDetailReceipt.setImageURI(parsedUri)
+            } else {
+                binding.ivDetailReceipt.setImageResource(android.R.drawable.ic_menu_gallery)
+            }
+        } catch (_: Exception) {
+            binding.ivDetailReceipt.setImageResource(android.R.drawable.ic_menu_gallery)
         }
     }
 

@@ -19,7 +19,7 @@
 
 - **Bahasa Pemrograman:** Kotlin
 - **Arsitektur:** MVVM (*Model-View-ViewModel*) dengan `ViewModel`, `LiveData`, dan `ViewBinding`
-- **Basis Data Lokal:** Room Database (`2.7.1`) untuk penyimpanan data garansi terstruktur secara offline
+- **Basis Data Lokal:** Room Database untuk penyimpanan data garansi terstruktur secara offline
 - **Autentikasi:** Firebase Authentication
 - **Manajemen Media & Penyimpanan:** AndroidX `FileProvider` dan internal storage (`filesDir`)
 - **UI & Komponen:** Material Components for Android, RecyclerView, CardView, dan DatePickerDialog
